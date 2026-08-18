@@ -56,6 +56,28 @@ app.post('/auth/login', async (req, res) => {
   });
 });
 
+app.get('/public/info', (req, res) => {
+  res.json({ message: "Welcome stranger! This info is public." });
+});
+
+app.get('/protected/profile', (req, res) => {
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader) {
+    return res.status(401).json({ error: "Access token required" });
+  }
+
+  const parts = authHeader.split(' ');
+
+  if (parts.length !== 2 || parts[0] !== 'Bearer' || !parts[1]) {
+    return res.status(401).json({ error: "Access token required" });
+  }
+
+  const token = parts[1];
+
+  res.json({ message: "Token received, not verified yet", token_length: token.length });
+});
+
 app.listen(port, () => {
   console.log(`Server running on port ${port} and connected to Supabase`);
 });
