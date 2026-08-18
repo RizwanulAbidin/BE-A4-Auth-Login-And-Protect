@@ -1,0 +1,118 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Auth API",
+    "version": "1.0.0",
+    "description": "Secure API with Supabase Auth - signup, login, logout, and JWT-protected routes."
+  },
+  "servers": [{ "url": "http://localhost:3000" }],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Paste the access_token returned by POST /auth/login. Do not type the word Bearer."
+      }
+    }
+  },
+  "paths": {
+    "/": {
+      "get": {
+        "summary": "About this API",
+        "responses": { "200": { "description": "Name, version and available endpoints" } }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Check the server is alive",
+        "responses": { "200": { "description": "Always { \"status\": \"ok\" }" } }
+      }
+    },
+    "/public/info": {
+      "get": {
+        "summary": "Public data - no token needed",
+        "responses": { "200": { "description": "A message anyone can read" } }
+      }
+    },
+    "/auth/signup": {
+      "post": {
+        "summary": "Create a new user account",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password"],
+                "properties": {
+                  "email": { "type": "string", "example": "you@example.com" },
+                  "password": { "type": "string", "example": "password123" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "The user that was created" },
+          "400": { "description": "Email or password missing, or rejected by Supabase" }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "summary": "Log in and receive a JWT",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password"],
+                "properties": {
+                  "email": { "type": "string", "example": "you@example.com" },
+                  "password": { "type": "string", "example": "password123" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "An access_token and a refresh_token" },
+          "400": { "description": "Email or password missing" },
+          "401": { "description": "Invalid login credentials" }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "summary": "End the current session",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "204": { "description": "Logged out, nothing to return" },
+          "401": { "description": "Token missing, malformed, or invalid" }
+        }
+      }
+    },
+    "/protected/profile": {
+      "get": {
+        "summary": "Read the logged-in user's profile",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "The user's id, email and created_at" },
+          "401": { "description": "Token missing, malformed, or invalid" }
+        }
+      }
+    },
+    "/protected/dashboard": {
+      "get": {
+        "summary": "A second protected route, guarded by the same middleware",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "A welcome message and private data" },
+          "401": { "description": "Token missing, malformed, or invalid" }
+        }
+      }
+    }
+  }
+}

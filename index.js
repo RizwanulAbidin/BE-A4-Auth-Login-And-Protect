@@ -1,8 +1,11 @@
+const swaggerUi = require('swagger-ui-express');
+const openapiDoc = require('./openapi.json');
 const express = require('express');
 const { supabase } = require('./supabase');
 
 const app = express();
 app.use(express.json());
+app.use('/docs', swaggerUi.serve, swaggerUi.setup(openapiDoc));
 
 const port = process.env.PORT || 3000;
 
